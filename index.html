@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SQL Subqueries: Interactive Session</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4fbf4;--card:#fff;--ink:#1d2b22;--mute:#5d6f64;--line:#dcebdc;--g:#16a34a;--p:#ec4899;--o:#f97316;--v:#7c3aed;--b:#0ea5e9;--y:#eab308;--code:#14291c;--codeink:#e8f5e9;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a13;--card:#17251c;--ink:#e9f5ec;--mute:#9bb3a3;--line:#2a4032;--code:#0a120d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1a13;--card:#17251c;--ink:#e9f5ec;--mute:#9bb3a3;--line:#2a4032;--code:#0a120d;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,sans-serif;font-weight:500;line-height:1.55}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;margin:0;line-height:1.15}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 60px}
+header{border-radius:28px;padding:30px 26px;color:#fff;background:linear-gradient(120deg,var(--g),var(--b) 55%,var(--v));position:relative;overflow:hidden}
+header h1{font-size:clamp(28px,6vw,46px);font-weight:700}
+header p{max-width:560px;margin:10px 0 0;font-size:18px;font-weight:700;opacity:.95}
+.bub{position:absolute;border-radius:50%;background:#fff3;animation:fl 7s ease-in-out infinite}
+.bub:nth-child(1){width:90px;height:90px;right:30px;top:-20px}
+.bub:nth-child(2){width:50px;height:50px;right:130px;bottom:14px;animation-delay:-2s;background:#fde04755}
+.bub:nth-child(3){width:30px;height:30px;right:220px;top:30px;animation-delay:-4s;background:#f9a8d455}
+@keyframes fl{50%{transform:translateY(14px)}}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+nav button{font:700 16px Fredoka,Nunito,sans-serif;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:10px 18px;border-radius:999px;cursor:pointer;transition:.15s}
+nav button:hover{transform:translateY(-2px)}
+nav button[aria-selected=true]{color:#fff;border-color:transparent}
+nav button:nth-child(1)[aria-selected=true]{background:var(--g)}
+nav button:nth-child(2)[aria-selected=true]{background:var(--o)}
+nav button:nth-child(3)[aria-selected=true]{background:var(--v)}
+:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+section{display:none}
+section.on{display:block}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:20px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.type{border-radius:22px;padding:18px;color:#fff;cursor:pointer;border:0;text-align:left;font:inherit;transition:transform .2s}
+.type:hover{transform:translateY(-4px) rotate(-.6deg)}
+.type h3{font-size:22px}
+.type .s{font-weight:700;opacity:.92;margin:6px 0}
+.type .more{max-height:0;overflow:hidden;transition:max-height .35s}
+.type.open .more{max-height:360px}
+.type pre{margin:8px 0 0}
+pre,code{font-family:ui-monospace,Menlo,Consolas,monospace}
+pre{background:var(--code);color:var(--codeink);padding:14px;border-radius:14px;overflow-x:auto;font-size:14px;line-height:1.7;margin:0;white-space:pre-wrap}
+.k{color:#f9a8d4;font-weight:700}.hi{background:#f9731655;border-radius:6px;padding:2px 4px;outline:2px solid var(--o)}
+.hi.pulse{animation:pu 1s ease-in-out infinite}
+@keyframes pu{50%{background:#f9731599}}
+.c1{background:var(--g)}.c2{background:var(--p)}.c3{background:var(--o)}.c4{background:var(--v)}.c5{background:var(--b)}
+.c5 .more,.c3 .more{color:#fff}
+.picker{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.picker button,.ctl button{font:700 15px Nunito,sans-serif;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:12px;cursor:pointer}
+.picker button[aria-pressed=true]{background:var(--o);border-color:var(--o);color:#fff}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.ctl .go{background:var(--g);border-color:var(--g);color:#fff}
+.steps{display:flex;gap:6px;margin:10px 0}
+.steps i{flex:1;height:8px;border-radius:9px;background:var(--line);transition:.3s}
+.steps i.on{background:linear-gradient(90deg,var(--g),var(--b))}
+.say{background:#fef3c7;color:#4a3b05;border-radius:14px;padding:12px 14px;font-weight:700;margin:10px 0}
+.res{display:inline-block;background:var(--v);color:#fff;border-radius:999px;padding:3px 12px;font-weight:800;animation:pop .4s}
+@keyframes pop{from{transform:scale(.5)}}
+.tw{overflow-x:auto}
+table{border-collapse:separate;border-spacing:0 5px;width:100%;min-width:430px}
+td,th{padding:8px 12px;text-align:left}
+th{font:600 15px Fredoka,sans-serif;color:var(--mute)}
+tbody tr{background:var(--bg);transition:.35s}
+tbody td:first-child{border-radius:10px 0 0 10px}tbody td:last-child{border-radius:0 10px 10px 0}
+tr.pass{background:#bbf7d0;color:#064e24;transform:translateX(6px)}
+tr.fail{opacity:.35}
+td.ex{font-weight:800;color:var(--v)}
+.q h3{font-size:21px;margin-bottom:12px}
+.opt{display:block;width:100%;text-align:left;font:700 16px Nunito,sans-serif;margin:8px 0;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--v)}
+.opt.ok{background:#bbf7d0;color:#064e24;border-color:var(--g)}
+.opt.no{background:#fecdd3;color:#7f1230;border-color:var(--p)}
+.why{margin-top:10px;font-weight:700;color:var(--mute)}
+.bar{height:12px;border-radius:9px;background:var(--line);overflow:hidden;margin-bottom:14px}
+.bar b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--p),var(--o),var(--y),var(--g));transition:width .4s}
+.next{font:700 16px Fredoka,sans-serif;background:var(--v);color:#fff;border:0;border-radius:12px;padding:10px 20px;cursor:pointer;margin-top:12px}
+.tip{border-left:6px solid var(--y);background:var(--card);border-radius:12px;padding:12px 16px;margin-top:14px;font-weight:700}
+.theme{position:absolute;right:16px;top:calc(16px + env(safe-area-inset-top,0px));font-size:20px;background:#fff3;border:0;border-radius:50%;width:38px;height:38px;cursor:pointer;z-index:2}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <span class="bub"></span><span class="bub"></span><span class="bub"></span>
+  <h1>SQL Subqueries: a query inside a query</h1>
+  <p>Learn the 5 types, watch a subquery run step by step, then test yourself.</p>
+</header>
+
+<nav role="tablist" aria-label="Session sections">
+  <button role="tab" aria-selected="true" data-t="learn">Learn the types</button>
+  <button role="tab" aria-selected="false" data-t="viz">Watch it run</button>
+  <button role="tab" aria-selected="false" data-t="quiz">Quiz time</button>
+</nav>
+
+<section id="learn" class="on">
+  <div class="card">
+    <h2>The big idea</h2>
+    <p>A subquery is a <code>SELECT</code> inside parentheses. The database runs the inner query first, then hands its answer to the outer query. Tap a card to see an example.</p>
+  </div>
+  <div class="grid">
+    <button class="type c1"><h3>Scalar subquery</h3><div class="s">Returns one value.</div>
+      <div class="more"><pre><span class="k">WHERE</span> salary &gt;
+ (<span class="k">SELECT</span> AVG(salary)
+  <span class="k">FROM</span> emp)</pre></div></button>
+    <button class="type c2"><h3>List subquery (IN)</h3><div class="s">Returns one column, many rows.</div>
+      <div class="more"><pre><span class="k">WHERE</span> dept <span class="k">IN</span>
+ (<span class="k">SELECT</span> dept <span class="k">FROM</span> emp
+  <span class="k">WHERE</span> salary &gt; 100000)</pre></div></button>
+    <button class="type c3"><h3>Correlated subquery</h3><div class="s">Re-runs for every outer row.</div>
+      <div class="more"><pre><span class="k">WHERE</span> salary &gt;
+ (<span class="k">SELECT</span> AVG(salary)
+  <span class="k">FROM</span> emp
+  <span class="k">WHERE</span> dept = e.dept)</pre></div></button>
+    <button class="type c4"><h3>Derived table (FROM)</h3><div class="s">The result acts like a temporary table.</div>
+      <div class="more"><pre><span class="k">FROM</span> (<span class="k">SELECT</span> dept,
+   AVG(salary) avg_sal
+   <span class="k">FROM</span> emp
+   <span class="k">GROUP BY</span> dept) t
+<span class="k">WHERE</span> avg_sal &gt; 65000</pre></div></button>
+    <button class="type c5"><h3>EXISTS</h3><div class="s">Asks "is there at least one match?"</div>
+      <div class="more"><pre><span class="k">WHERE EXISTS</span>
+ (<span class="k">SELECT</span> 1 <span class="k">FROM</span> emp e
+  <span class="k">WHERE</span> e.dept = d.name
+  <span class="k">AND</span> e.salary &gt; 100000)</pre></div></button>
+  </div>
+  <div class="tip">Rule of thumb: if the inner query uses a column from the outer query, it is correlated and runs once per outer row. Otherwise it runs once.</div>
+</section>
+
+<section id="viz">
+  <div class="card">
+    <h2>Watch it run</h2>
+    <p>Pick a query, then press Next step. Table: <code>emp</code>.</p>
+    <div class="picker" id="picker"></div>
+    <pre id="sql"></pre>
+    <div class="steps"><i></i><i></i><i></i></div>
+    <div class="say" id="say"></div>
+    <div class="ctl"><button class="go" id="next">Next step</button><button id="reset">Start over</button></div>
+    <div class="tw"><table><thead><tr><th>id</th><th>name</th><th>dept</th><th>salary</th><th id="exh"></th></tr></thead><tbody id="tb"></tbody></table></div>
+  </div>
+</section>
+
+<section id="quiz">
+  <div class="card q">
+    <div class="bar"><b id="qb"></b></div>
+    <div id="qbox"></div>
+  </div>
+</section>
+</div>
+
+<script>
+var $=function(s){return document.querySelector(s)};
+var tabs=document.querySelectorAll('nav button');
+tabs.forEach(function(b){b.onclick=function(){
+  tabs.forEach(function(x){x.setAttribute('aria-selected',x===b)});
+  document.querySelectorAll('section').forEach(function(s){s.classList.toggle('on',s.id===b.dataset.t)});
+}});
+document.querySelectorAll('.type').forEach(function(c){c.onclick=function(){c.classList.toggle('open')}});
+
+var emp=[[1,'Asha','Eng',90000],[2,'Ben','Eng',70000],[3,'Chitra','Sales',55000],[4,'Dev','Sales',62000],[5,'Esha','HR',48000],[6,'Farah','Eng',105000],[7,'Gopal','HR',52000],[8,'Hari','Sales',75000],[9,'Indu','Eng',82000],[10,'Jose','HR',58000]];
+function avg(a){return a.reduce(function(s,x){return s+x},0)/a.length}
+var allAvg=avg(emp.map(function(r){return r[3]}));
+function deptAvg(d){return avg(emp.filter(function(r){return r[2]===d}).map(function(r){return r[3]}))}
+var fmt=function(n){return Math.round(n).toLocaleString('en-IN')};
+var Q=[
+ {name:'Above average (scalar)',pre:'SELECT * FROM emp\nWHERE salary > ',inner:'(SELECT AVG(salary) FROM emp)',post:';',
+  say1:'The inner query runs once and returns a single number.',res:fmt(allAvg),
+  say2:'The outer query now reads: salary > '+fmt(allAvg)+'. Green rows pass.',
+  pass:function(r){return r[3]>allAvg}},
+ {name:'Big-earner depts (IN)',pre:'SELECT * FROM emp\nWHERE dept IN ',inner:'(SELECT dept FROM emp WHERE salary > 100000)',post:';',
+  say1:'The inner query returns a list of departments that have someone earning over 1,00,000.',res:"('Eng')",
+  say2:"The outer query now reads: dept IN ('Eng'). Every Eng employee passes, not only the top earner.",
+  pass:function(r){return r[2]==='Eng'}},
+ {name:'Above own dept avg (correlated)',pre:'SELECT * FROM emp e\nWHERE salary > ',inner:'(SELECT AVG(salary) FROM emp WHERE dept = e.dept)',post:';',
+  say1:'The inner query runs once per row. Look at the purple column: each row gets its own department average.',res:'one per row',
+  say2:'Each salary is compared with its own department average. Green rows beat their own team.',
+  pass:function(r){return r[3]>deptAvg(r[2])},extra:function(r){return fmt(deptAvg(r[2]))},exh:'dept avg'}
+];
+var qi=0,step=0;
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function render(){
+  var q=Q[qi];
+  var inner=esc(q.inner);
+  if(step>=1)inner='<span class="hi pulse">'+inner+'</span>';
+  if(step>=2)inner='<span class="res">'+esc(q.res)+'</span>';
+  $('#sql').innerHTML=esc(q.pre)+inner+esc(q.post);
+  document.querySelectorAll('.steps i').forEach(function(e,i){e.classList.toggle('on',i<=step)});
+  $('#say').textContent=step===0?'Here is the outer query and the emp table. Press Next step to run the inner query first.':step===1?q.say1:q.say2;
+  $('#exh').textContent=q.extra&&step>=1?q.exh:'';
+  $('#tb').innerHTML=emp.map(function(r){
+    var c=step>=2?(q.pass(r)?'pass':'fail'):'';
+    return '<tr class="'+c+'"><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+fmt(r[3])+'</td>'+(q.extra&&step>=1?'<td class="ex">'+q.extra(r)+'</td>':'<td></td>')+'</tr>'}).join('');
+  $('#next').disabled=step>=2;
+}
+Q.forEach(function(q,i){var b=document.createElement('button');b.textContent=q.name;
+  b.onclick=function(){qi=i;step=0;pk();render()};$('#picker').appendChild(b)});
+function pk(){document.querySelectorAll('#picker button').forEach(function(b,i){b.setAttribute('aria-pressed',i===qi)})}
+$('#next').onclick=function(){if(step<2){step++;render()}};
+$('#reset').onclick=function(){step=0;render()};
+pk();render();
+
+var QZ=[
+ {q:'When does a scalar subquery return?',o:['A whole table','Exactly one value','A list of columns'],a:1,w:'A scalar subquery gives back a single value, so you can use it with =, >, <.'},
+ {q:'Which operator checks a value against a list returned by a subquery?',o:['IN','LIKE','BETWEEN'],a:0,w:'IN compares the outer value against every value in the subquery result.'},
+ {q:'What makes a subquery correlated?',o:['It uses GROUP BY','It refers to a column of the outer query','It sits in the FROM clause'],a:1,w:'A reference such as e.dept ties the inner query to each outer row.'},
+ {q:'A subquery in the FROM clause must have what?',o:['An alias','A WHERE clause','An ORDER BY'],a:0,w:'A derived table needs an alias, like ) t, so the outer query can name it.'},
+ {q:'Why can WHERE salary = (SELECT salary FROM emp) fail?',o:['SELECT is not allowed inside WHERE','The subquery returns many rows but = expects one value','salary is a reserved word'],a:1,w:'Use IN, or add a condition so only one row comes back.'}
+];
+var n=0,score=0;
+function showQ(){
+  $('#qb').style.width=(n/QZ.length*100)+'%';
+  if(n>=QZ.length){
+    var m=score===QZ.length?'Perfect run!':score>=3?'Nice work!':'Good start. Try the Watch it run tab again.';
+    $('#qbox').innerHTML='<h3>You scored '+score+' / '+QZ.length+'</h3><p>'+m+'</p><button class="next" id="again">Play again</button>';
+    $('#again').onclick=function(){n=0;score=0;showQ()};return}
+  var d=QZ[n];
+  $('#qbox').innerHTML='<h3>Question '+(n+1)+' of '+QZ.length+': '+d.q+'</h3>'+d.o.map(function(t,i){return '<button class="opt" data-i="'+i+'">'+t+'</button>'}).join('')+'<div class="why" id="why"></div>';
+  document.querySelectorAll('.opt').forEach(function(b){b.onclick=function(){
+    var i=+b.dataset.i;
+    document.querySelectorAll('.opt').forEach(function(x){x.disabled=true});
+    document.querySelectorAll('.opt')[d.a].classList.add('ok');
+    if(i===d.a)score++;else b.classList.add('no');
+    $('#why').textContent=(i===d.a?'Correct! ':'Not quite. ')+d.w;
+    var nb=document.createElement('button');nb.className='next';nb.textContent=n===QZ.length-1?'See score':'Next question';
+    nb.onclick=function(){n++;showQ()};$('#qbox').appendChild(nb);
+  }});
+}
+showQ();
+</script>
+</body>
+</html>
